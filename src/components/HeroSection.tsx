@@ -2,11 +2,15 @@ import { Button } from "@src/components/ui/button";
 import { ArrowRight, User } from "lucide-react";
 import { usePortfolio } from "@src/context/PortfolioContext";
 import SocialMedia from "./common/SocialMedia";
+import { useMemo } from "react";
 
 const HeroSection = () => {
   const { data: portfolioData } = usePortfolio();
   if (!portfolioData) return null;
   const { contactData, aboutData, projectNavbarData } = portfolioData;
+  const imageUrl = useMemo(() => {
+    return "https://mohuwpalptpulnpfrxhf.supabase.co/storage/v1/object/public/profile_managers_files/elite-spartans-perks-benefits.webp";
+  }, [portfolioData.appSlug]);
 
   const roleWords = contactData.role.split(" ");
 
@@ -35,9 +39,14 @@ const HeroSection = () => {
             </span>
 
             <h1 className="font-black mb-6 tracking-[-0.06em] leading-[0.82]">
-              <span className="hero-line block text-white text-2xl md:text-3xl lg:text-[5rem]">A Passionate</span>
+              <span className="hero-line block text-white text-2xl md:text-3xl lg:text-[5rem]">
+                A Passionate
+              </span>
               {roleWords.map((word, index) => (
-                <span key={word + index} className="hero-title block text-5xl md:text-6xl  lg:text-[5rem] xl:text-[7rem] ">
+                <span
+                  key={word + index}
+                  className="hero-title block text-5xl md:text-6xl  lg:text-[5rem] xl:text-[7rem] "
+                >
                   <span
                     className="hero-role-word"
                     style={{
@@ -83,7 +92,7 @@ const HeroSection = () => {
               <div className="relative bg-gradient-to-br from-slate-900/50 to-emerald-900/20 rounded-2xl border border-emerald-500/30 p-2 backdrop-blur-sm transform transition-all duration-500 hover:scale-[1.02] hover:border-emerald-400/70 hover:shadow-xl hover:shadow-emerald-500/20 overflow-hidden flex items-center justify-center">
                 {projectNavbarData.profileImage ? (
                   <img
-                    src={projectNavbarData.profileImage}
+                    src={imageUrl}
                     alt={projectNavbarData.projectName}
                     className="rounded-xl w-full h-[400px] object-cover"
                   />
