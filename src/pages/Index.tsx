@@ -21,11 +21,11 @@ const Index = () => {
         <main>
           <HeroSection />
 
-          <ScrollReveal variant="fade-left" delay={100}>
+          <ScrollReveal variant="fade-up" delay={100}>
             <ExperienceSection />
           </ScrollReveal>
 
-          <ScrollReveal variant="fade-right" delay={100}>
+          <ScrollReveal variant="fade-up" delay={100}>
             <ProjectsSection />
           </ScrollReveal>
 
@@ -33,11 +33,11 @@ const Index = () => {
             <EducationSection />
           </ScrollReveal>
 
-          <ScrollReveal variant="fade-down">
+          <ScrollReveal variant="fade-up">
             <SkillsSection />
           </ScrollReveal>
 
-          <ScrollReveal variant="fade-left" delay={300}>
+          <ScrollReveal variant="fade-up" delay={300}>
             <ContactSection />
           </ScrollReveal>
         </main>

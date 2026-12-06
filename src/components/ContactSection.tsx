@@ -43,22 +43,22 @@ const ContactSection = () => {
           <p className="text-gray-400">{contactData.sub_title}</p>
         </div>
 
-        <div className="bg-gradient-to-br from-slate-900/50 to-emerald-900/20 rounded-2xl p-8 md:p-12 relative overflow-hidden border border-emerald-800/30 backdrop-blur-sm">
+        <div className="bg-gradient-to-br from-slate-900/50 to-emerald-900/20 rounded-2xl p-5 md:p-10 relative overflow-hidden border border-emerald-800/30 backdrop-blur-sm">
           {/* Abstract glow effect */}
           <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-500 opacity-20 rounded-full blur-3xl"></div>
           <div className="absolute bottom-0 left-0 w-64 h-64 bg-teal-500 opacity-10 rounded-full blur-3xl"></div>
 
           <div className="relative z-10 flex flex-col md:flex-row gap-12">
             <div className="md:w-1/2">
-              <h3 className="text-2xl font-bold text-white mb-6">
+              <h3 className="text-2xl font-bold text-white mb-6 md:text-start text-center">
                 Contact Information
               </h3>
               <div className="space-y-6">
                 {contactData.contact.map((item, idx) => (
                   <div key={idx} className="flex items-start group">
-                    <div className="w-12 h-12 bg-gradient-to-br from-emerald-600/20 to-teal-600/20 rounded-full flex items-center justify-center mr-4 flex-shrink-0 border border-emerald-500/30 group-hover:border-emerald-400/70 group-hover:bg-gradient-to-br group-hover:from-emerald-600/30 group-hover:to-teal-600/30 group-hover:shadow-lg group-hover:shadow-emerald-500/20 transition-all duration-300">
+                    <div className="w-10 h-10 md:w-12 md:h-12 bg-gradient-to-br from-emerald-600/20 to-teal-600/20 rounded-full flex items-center justify-center mr-4 flex-shrink-0 border border-emerald-500/30 group-hover:border-emerald-400/70 group-hover:bg-gradient-to-br group-hover:from-emerald-600/30 group-hover:to-teal-600/30 group-hover:shadow-lg group-hover:shadow-emerald-500/20 transition-all duration-300">
                       <i
-                        className={`${item.icon} text-emerald-400 text-xl`}
+                        className={`${item.icon} text-emerald-400 text-lg md:text-xl`}
                       ></i>
                     </div>
                     <div>
@@ -84,8 +84,8 @@ const ContactSection = () => {
             </div>
 
             <div className="md:w-1/2">
-              <div className="bg-gradient-to-br from-slate-900/50 to-emerald-900/10 p-6 rounded-2xl border border-emerald-800/30 backdrop-blur-sm">
-                <h3 className="text-xl font-bold text-white mb-4">
+              <div className="md:bg-gradient-to-br md:from-slate-900/50 md:to-emerald-900/10 md:p-6 md:rounded-2xl md:border md:border-emerald-800/30 md:backdrop-blur-sm">
+                <h3 className="text-xl font-bold text-white mb-4 text-center">
                   {contactData.contactFormSection.title}
                 </h3>
                 {/* {result && <p className="text-green-400 mb-4">{result}</p>} */}
@@ -93,6 +93,7 @@ const ContactSection = () => {
                   <div>
                     <input
                       type="text"
+                      name="name"
                       required
                       placeholder="Your Name"
                       className="w-full bg-slate-900/50 border border-emerald-800/30 rounded-lg px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition-all duration-300 backdrop-blur-sm"
@@ -101,6 +102,7 @@ const ContactSection = () => {
                   <div>
                     <input
                       type="email"
+                      name="email"
                       required
                       placeholder="Your Email"
                       className="w-full bg-slate-900/50 border border-emerald-800/30 rounded-lg px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition-all duration-300 backdrop-blur-sm"
@@ -108,6 +110,7 @@ const ContactSection = () => {
                   </div>
                   <div>
                     <textarea
+                      name="message"
                       placeholder="Your Message"
                       rows={4}
                       required
