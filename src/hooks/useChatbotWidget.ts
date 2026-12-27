@@ -1,10 +1,17 @@
 /**
- * Loads the public Profile Assistant widget on the portfolio site.
- * No token is sent, so the chatbot only reveals PUBLIC_FIELDS.
+ * Loads the public Profile Assistant widget on the portfolio site in manual
+ * mode (Mode C): the portfolio page already fetched its JSON from the public
+ * portfolio API, so we hand that JSON to the widget with AppChat.setData().
+ * No token is used or needed.
+ *
  * Set VITE_CHATBOT_URL to the chatbot service origin (no trailing /api).
  */
 
 import { useEffect } from "react";
+import {
+  buildChatbotPayload,
+  type PortfolioData,
+} from "@src/lib/chatbotPayload";
 
 const configuredUrl = String(import.meta.env.VITE_CHATBOT_URL || "").trim();
 const defaultUrl = import.meta.env.PROD
@@ -12,6 +19,13 @@ const defaultUrl = import.meta.env.PROD
   : "http://localhost:9000";
 const CHATBOT_BASE_URL = (configuredUrl || defaultUrl).replace(/\/+$/, "");
 const WIDGET_URL = `${CHATBOT_BASE_URL}/widget.js`;
+
+const SUGGESTIONS = [
+  "Who is this?",
+  "What skills do they have?",
+  "Tell me about their projects",
+  "What is their work experience?",
+].join("|");
 
 let loadPromise: Promise<void> | null = null;
 
@@ -25,7 +39,9 @@ function loadWidgetScript(): Promise<void> {
     );
 
     if (existing) {
-      if (existing.dataset.loaded === "true") return resolve();
+      if (existing.dataset.loaded === "true" || window.AppChat) {
+        return resolve();
+      }
       existing.addEventListener("load", () => resolve(), { once: true });
       existing.addEventListener(
         "error",
@@ -39,8 +55,10 @@ function loadWidgetScript(): Promise<void> {
     script.src = WIDGET_URL;
     script.async = true;
     script.dataset.chatbotWidget = "true";
-    script.setAttribute("data-title", "Ask about these profiles");
+    script.setAttribute("data-mode", "manual");
+    script.setAttribute("data-title", "Portfolio Assistant");
     script.setAttribute("data-color", "#00897b");
+    script.setAttribute("data-suggestions", SUGGESTIONS);
     script.addEventListener("load", () => {
       script.dataset.loaded = "true";
       resolve();
@@ -55,17 +73,21 @@ function loadWidgetScript(): Promise<void> {
   return loadPromise;
 }
 
-export function useChatbotWidget(token: string | null = null): void {
+/**
+ * Hand the loaded portfolio JSON to the chatbot. Call once the portfolio data
+ * is available (the widget appears as soon as the session is created).
+ */
+export function useChatbotWidget(
+  portfolio: PortfolioData | null | undefined,
+): void {
   useEffect(() => {
+    if (!portfolio) return;
+
     let active = true;
-    const activeToken = token || null;
-
-    if (activeToken) window.CHATBOT_TOKEN = activeToken;
-    else delete window.CHATBOT_TOKEN;
-
     loadWidgetScript().then(
       () => {
-        if (active) window.AppChat?.setToken(activeToken);
+        if (!active) return;
+        window.AppChat?.setData(buildChatbotPayload(portfolio));
       },
       (err: unknown) => {
         if (!active) return;
@@ -79,5 +101,5 @@ export function useChatbotWidget(token: string | null = null): void {
     return () => {
       active = false;
     };
-  }, [token]);
+  }, [portfolio]);
 }

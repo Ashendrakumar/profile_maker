@@ -8,12 +8,19 @@ import ContactSection from "@src/components/ContactSection";
 import Footer from "@src/components/Footer";
 import ExperienceSection from "@src/components/ExperienceSection";
 import { ScrollReveal } from "@src/components/common/ScrollReveal";
+import { usePortfolio } from "@src/context/PortfolioContext";
+import { useChatbotWidget } from "@src/hooks/useChatbotWidget";
 
 // Because we renamed components INSIDE the files and imported them,
 // wait, we export default their new names. The file names stay the same but we should make sure we use the new default exports or change imports.
 // Actually it's cleaner to just import them from their existing filenames, the default export doesn't care.
 
 const Index = () => {
+  // PortfolioProvider only renders this page once the public portfolio JSON
+  // has loaded, so we can hand it straight to the chatbot (manual mode, no auth).
+  const { data } = usePortfolio();
+  useChatbotWidget(data);
+
   return (
     <>
       <Navbar />
