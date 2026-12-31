@@ -8,6 +8,30 @@ const ContactSection = () => {
   const [result, setResult] = useState("");
   if (!portfolioData) return null;
   const { contactData } = portfolioData;
+  const contactItems = contactData.contact || [];
+
+  // Address entries carry a Google Maps link from the portfolio mapper; embed
+  // a keyless map for the first address so visitors can see the location.
+  const addressItem = contactItems.find(
+    (item) =>
+      item.link?.includes("google.com/maps") ||
+      item.title?.toLowerCase() === "address",
+  );
+  let mapSrc = "";
+  if (addressItem) {
+    let query = addressItem.displayName || "";
+    if (addressItem.link) {
+      try {
+        const url = new URL(addressItem.link);
+        query = url.searchParams.get("q") || query;
+      } catch {
+        /* fall back to the display name */
+      }
+    }
+    if (query) {
+      mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(query)}&output=embed`;
+    }
+  }
 
   const onSubmit = async (event: any) => {
     event.preventDefault();
@@ -54,7 +78,7 @@ const ContactSection = () => {
                 Contact Information
               </h3>
               <div className="space-y-6">
-                {contactData.contact.map((item, idx) => (
+                {contactItems.map((item, idx) => (
                   <div key={idx} className="flex items-start group">
                     <div className="w-10 h-10 md:w-12 md:h-12 bg-gradient-to-br from-emerald-600/20 to-teal-600/20 rounded-full flex items-center justify-center mr-4 flex-shrink-0 border border-emerald-500/30 group-hover:border-emerald-400/70 group-hover:bg-gradient-to-br group-hover:from-emerald-600/30 group-hover:to-teal-600/30 group-hover:shadow-lg group-hover:shadow-emerald-500/20 transition-all duration-300">
                       <i
@@ -75,6 +99,19 @@ const ContactSection = () => {
                   </div>
                 ))}
               </div>
+
+              {mapSrc && (
+                <div className="mt-8 rounded-2xl overflow-hidden border border-emerald-800/30 bg-slate-900/50 shadow-lg shadow-emerald-950/30">
+                  <iframe
+                    title={`Map showing ${addressItem?.displayName || "location"}`}
+                    src={mapSrc}
+                    className="w-full h-56 md:h-64 block"
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                    allowFullScreen
+                  />
+                </div>
+              )}
 
               <div className="mt-8 flex gap-4">
                 {portfolioData.socialLinks.map((social, idx) => (

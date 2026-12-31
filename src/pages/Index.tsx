@@ -7,6 +7,7 @@ import EducationSection from "@src/components/EducationSection";
 import ContactSection from "@src/components/ContactSection";
 import Footer from "@src/components/Footer";
 import ExperienceSection from "@src/components/ExperienceSection";
+import CertificationsSection from "@src/components/CertificationsSection";
 import { ScrollReveal } from "@src/components/common/ScrollReveal";
 import { usePortfolio } from "@src/context/PortfolioContext";
 import { useChatbotWidget } from "@src/hooks/useChatbotWidget";
@@ -42,6 +43,10 @@ const Index = () => {
 
           <ScrollReveal variant="fade-up">
             <SkillsSection />
+          </ScrollReveal>
+
+          <ScrollReveal variant="fade-up" delay={150}>
+            <CertificationsSection />
           </ScrollReveal>
 
           <ScrollReveal variant="fade-up" delay={300}>

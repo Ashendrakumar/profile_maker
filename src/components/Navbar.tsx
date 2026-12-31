@@ -21,6 +21,25 @@ const Navbar = () => {
   if (!portfolioData) return null;
   const { projectNavbarData } = portfolioData;
 
+  // Link to the Certifications section only when the portfolio has visible
+  // certifications, keeping the navbar in sync with the rendered sections.
+  const certificationItems =
+    (
+      portfolioData.resumeData as {
+        certificationData?: { certificationItems?: unknown[] };
+      }
+    ).certificationData?.certificationItems ?? [];
+  const navLinks = [...projectNavbarData.projectNavLink];
+  if (
+    certificationItems.length > 0 &&
+    !navLinks.some((link) => link.url === "/certifications")
+  ) {
+    const certLink = { label: "Certifications", url: "/certifications" };
+    const contactIndex = navLinks.findIndex((link) => link.url === "/contact");
+    if (contactIndex >= 0) navLinks.splice(contactIndex, 0, certLink);
+    else navLinks.push(certLink);
+  }
+
   const toggleMenu = () => {
     setIsOpen(!isOpen);
   };
@@ -79,7 +98,7 @@ const Navbar = () => {
             {/* Desktop menu */}
             <div className="hidden md:block">
               <div className="flex items-center space-x-4">
-                {projectNavbarData.projectNavLink.map((link, index) => {
+                {navLinks.map((link, index) => {
                   const targetId = link.url.replace("/", "#");
                   return (
                     <a
@@ -143,7 +162,7 @@ const Navbar = () => {
         {isOpen && (
           <div className="md:hidden bg-gradient-to-b from-slate-900/80 to-emerald-900/20 backdrop-blur-md pb-4 border-t border-emerald-900/30 ">
             <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
-              {projectNavbarData.projectNavLink.map((link, index) => {
+              {navLinks.map((link, index) => {
                 const targetId = link.url.replace("/", "#");
                 return (
                   <a
