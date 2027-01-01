@@ -5,15 +5,16 @@
  *
  * The chatbot keeps top-level scalar values as "shared" data for every role
  * and reduces the `profiles` list to PUBLIC_FIELDS (name, role, city, skills).
- * So the whole public portfolio goes in as readable top-level fields, and a
- * one-item `profiles` list lets the widget show a loaded count and the
- * profile fields. Only data already exposed by the public portfolio endpoint
- * is included here.
+ * So the whole public portfolio goes in as readable top-level fields (name,
+ * role, city, skills, about, experience, projects, education, certifications,
+ * contact, social links, resume), and a one-item `profiles` list lets the
+ * widget show a loaded count and the core profile fields. Only data already
+ * exposed by the public portfolio endpoint is included here.
  */
 
 type ContactItem = { title?: string; displayName?: string };
 
-type SkillItem = { name?: string };
+type SkillItem = { name?: string; level?: string | number };
 
 type ProjectFeature = { title?: string; description?: string };
 
@@ -22,10 +23,13 @@ type ProjectItem = {
   projectHeading?: string;
   projectOrg?: string;
   projectRole?: string;
+  projectLink?: string;
+  teamMembers?: string | number;
   projectDetail?: {
     description?: string;
     keyFeatures?: ProjectFeature[];
     technologiesUsed?: string[] | Record<string, string>;
+    challengesSolved?: Array<{ challenge?: string } | string>;
     outcome?: string;
   };
 };
@@ -44,13 +48,17 @@ type ExperienceItem = {
   org_title?: string;
   date?: string;
   location?: string;
+  projectsHandled?: string | number;
 };
 
 type CertificationItem = {
   name?: string;
   issuer?: string;
   issueDate?: string;
+  expiryDate?: string;
+  credentialId?: string;
   credentialUrl?: string;
+  description?: string;
 };
 
 type SocialLink = { name?: string; link?: string };
@@ -102,7 +110,7 @@ const stripHtml = (value: unknown): string => {
 
 /** Single-line text: strips markup, trims and collapses whitespace. */
 const clean = (value: unknown): string =>
-  stripHtml(value).replace(/\s+/g, " ").trim();
+  stripHtml(typeof value === "number" ? String(value) : value).replace(/\s+/g, " ").trim();
 
 /** Multi-line text: strips markup and keeps paragraph breaks. */
 const block = (value: unknown): string =>
@@ -178,6 +186,16 @@ const formatProject = (
   const outcome = clip(clean(detail.outcome), 250);
   if (outcome) line += ` Outcome: ${outcome}`;
 
+  const challenges = list(detail.challengesSolved)
+    .map((item) =>
+      clip(clean(typeof item === "string" ? item : item?.challenge), 200),
+    )
+    .filter(Boolean);
+  if (challenges.length) line += ` Challenges solved: ${challenges.join("; ")}.`;
+
+  const link = clean(project.projectLink);
+  if (/^https?:\/\//i.test(link)) line += ` Link: ${link}.`;
+
   return line;
 };
 
@@ -190,7 +208,12 @@ const formatExperience = (item: ExperienceItem | null | undefined): string => {
   const heading = [jobRole, organisation ? `at ${organisation}` : ""]
     .filter(Boolean)
     .join(" ");
-  const extras = [clean(item.date), clean(item.location)].filter(Boolean);
+  const handled = clean(item.projectsHandled);
+  const extras = [
+    clean(item.date),
+    clean(item.location),
+    handled ? `${handled} projects handled` : "",
+  ].filter(Boolean);
   return `- ${heading}${extras.length ? ` (${extras.join(", ")})` : ""}`;
 };
 
@@ -221,11 +244,25 @@ const formatCertification = (
   let line = `- ${name}`;
   const issuer = clean(item.issuer);
   const issueDate = clean(item.issueDate);
+  const expiryDate = clean(item.expiryDate);
+  const credentialId = clean(item.credentialId);
   const credentialUrl = clean(item.credentialUrl);
   if (issuer) line += ` by ${issuer}`;
-  if (issueDate) line += ` (${issueDate})`;
+  if (issueDate) line += ` (issued ${issueDate}${expiryDate ? `, expires ${expiryDate}` : ""})`;
+  else if (expiryDate) line += ` (expires ${expiryDate})`;
+  const description = clip(clean(item.description), 300);
+  if (description) line += `: ${description}`;
+  if (credentialId) line += ` Credential ID: ${credentialId}.`;
   if (/^https?:\/\//i.test(credentialUrl)) line += ` ${credentialUrl}`;
   return line;
+};
+
+const formatSkill = (item: SkillItem | null | undefined): string => {
+  const name = clean(item?.name);
+  if (!name) return "";
+  const level = clean(item?.level).replace(/%+$/, "");
+  if (!level) return name;
+  return `${name} (${level}%)`;
 };
 
 export function buildChatbotPayload(
@@ -255,11 +292,13 @@ export function buildChatbotPayload(
   const city = address.split(",")[0]?.trim() || "";
 
   const skills = list(resume.skillsData?.skillItems)
-    .map((item) => clean(item?.name))
+    .map(formatSkill)
     .filter(Boolean);
 
   const aboutText = clip(
-    block(about.description) || block(about["sub-description"]),
+    [block(about.description), block(about["sub-description"])]
+      .filter(Boolean)
+      .join("\n\n"),
     1500,
   );
 
@@ -267,8 +306,8 @@ export function buildChatbotPayload(
     .map(formatExperience)
     .filter(Boolean);
 
-  // Keep the whole payload under the chatbot's inline data limit (~12k chars)
-  // even for portfolios with many projects, so no section gets cut off.
+  // Keep the whole payload under the chatbot's inline data limit even for
+  // portfolios with many projects, so no section gets cut off.
   const projectItems = list(resume.projectData?.projects);
   const projectDescriptionLimit = Math.max(
     200,
@@ -289,9 +328,11 @@ export function buildChatbotPayload(
   const contactLines: string[] = [];
   contactItems.forEach((item) => {
     const value = clean(item?.displayName);
-    if (!value || seenContacts.has(value)) return;
-    seenContacts.add(value);
+    if (!value) return;
     const label = clean(item?.title);
+    const key = `${label}|${value}`;
+    if (seenContacts.has(key)) return;
+    seenContacts.add(key);
     contactLines.push(label ? `${label}: ${value}` : value);
   });
 
@@ -322,8 +363,8 @@ export function buildChatbotPayload(
   if (socials.length) payload.social_links = socials.join(" | ");
   if (/^https?:\/\//i.test(resumeLink)) payload.resume = resumeLink;
 
-  // One-item profile list: the chatbot shows "1 profiles" and the fields it
-  // knows how to display without login.
+  // One-item profile list: the chatbot treats this as a single-person
+  // portfolio and shows the public fields it knows how to display.
   payload.profiles = [{ name, role, city, skills }];
 
   return payload;

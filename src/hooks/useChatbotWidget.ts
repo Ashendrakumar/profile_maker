@@ -21,10 +21,11 @@ const CHATBOT_BASE_URL = (configuredUrl || defaultUrl).replace(/\/+$/, "");
 const WIDGET_URL = `${CHATBOT_BASE_URL}/widget.js`;
 
 const SUGGESTIONS = [
-  "Who is this?",
-  "What skills do they have?",
+  "Tell me about this person",
+  "What skills does this person have?",
   "Tell me about their projects",
   "What is their work experience?",
+  "How can I contact them?",
 ].join("|");
 
 let loadPromise: Promise<void> | null = null;
